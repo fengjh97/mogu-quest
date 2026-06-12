@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background-color: #FFF7F0;
+  /* 梦幻天空:粉彩晕染 */
+  background-image:
+    radial-gradient(120% 80% at 50% -10%, rgba(255, 143, 177, 0.16) 0%, rgba(255, 143, 177, 0) 55%),
+    radial-gradient(90% 60% at 100% 0%, rgba(167, 139, 250, 0.12) 0%, rgba(167, 139, 250, 0) 50%),
+    radial-gradient(80% 70% at 0% 100%, rgba(127, 216, 190, 0.12) 0%, rgba(127, 216, 190, 0) 55%);
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* 入场:柔和上浮 + 淡入 */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.rise { opacity: 0; animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+/* 怪物待机:软乎乎呼吸浮动 */
+@keyframes mon-idle {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-6px) scale(1.02); }
+}
+.mon-idle { animation: mon-idle 3.2s ease-in-out infinite; }
+
+/* 怪物受击:抖动 */
+@keyframes mon-hit {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-3deg); }
+  40% { transform: translateX(6px) rotate(2deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+.mon-hit { animation: mon-hit 0.5s ease-in-out; }
+
+/* 暴走:红光脉冲 */
+@keyframes rage-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+  50%      { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+}
+.rage-pulse { animation: rage-pulse 1.4s ease-out infinite; }
+
+/* 伤害飘字 */
+@keyframes dmg-float {
+  0%   { opacity: 0; transform: translateY(6px) scale(0.7); }
+  20%  { opacity: 1; transform: translateY(-6px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-34px) scale(1); }
+}
+.dmg-float { animation: dmg-float 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+/* 收尾按钮呼吸光 */
+@keyframes glow-breathe {
+  0%, 100% { box-shadow: 0 8px 30px -6px rgba(233, 107, 147, 0.55); }
+  50%      { box-shadow: 0 8px 42px -2px rgba(233, 107, 147, 0.8); }
+}
+.glow-breathe { animation: glow-breathe 2.2s ease-in-out infinite; }
+
+/* 星星闪烁 */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50%      { opacity: 1; transform: scale(1.1); }
+}
+.twinkle { animation: twinkle 2.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mon-idle, .rage-pulse, .glow-breathe, .twinkle { animation: none; }
+}
+
+::selection { background: rgba(255, 143, 177, 0.3); }
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; }
