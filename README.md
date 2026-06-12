@@ -32,4 +32,4 @@ React 18 · Vite 6 · Tailwind CSS 3 · zustand · framer-motion
 
 ## 部署
 
-推送 `main` → GitHub Actions 自动构建发布到 GitHub Pages。
+`bash scripts/deploy.sh` 本地构建并强推 `gh-pages` 分支 → GitHub Pages。
