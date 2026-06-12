@@ -1,31 +1,44 @@
 import React, { useState, useEffect } from 'react';
 import { useGame } from './game/store.js';
 import { gameDayKey, levelFromXp, heroStage, currentStreak } from './game/content.js';
-import { asset } from './components/ui.jsx';
-import Battle from './screens/Battle.jsx';
-import Island from './screens/Island.jsx';
-import Festival from './screens/Festival.jsx';
-import Report from './screens/Report.jsx';
-import Settings from './screens/Settings.jsx';
+import { asset, PxWin, PxBtn } from './components/pixel.jsx';
+import Town from './screens/Town.jsx';
+import Kitchen from './screens/Kitchen.jsx';
+import Armory from './screens/Armory.jsx';
+import BattleV2 from './screens/BattleV2.jsx';
+import Tavern from './screens/Tavern.jsx';
+import Board from './screens/Board.jsx';
+import ShopV2 from './screens/ShopV2.jsx';
+import SettingsV2 from './screens/SettingsV2.jsx';
 
-const TABS = [
-  { id: 'battle', zh: '讨伐', icon: '⚔️' },
-  { id: 'island', zh: '小岛', icon: '🏝️' },
-  { id: 'festival', zh: '祭典', icon: '🏮' },
-  { id: 'report', zh: '战报', icon: '📜' },
-  { id: 'settings', zh: '设置', icon: '⚙️' },
+const TITLES = {
+  kitchen: ['🍳', '自家厨房 · 白天记录'],
+  armory: ['🗡️', '武器库 · 出战配队'],
+  battle: ['⚔️', '战斗之门'],
+  tavern: ['🏮', '祭典酒馆'],
+  board: ['📜', '公告板 · 战报'],
+  shop: ['🛒', '杂货店'],
+  settings: ['⚙️', '设定'],
+};
+
+const QUICK = [
+  { id: 'town', icon: '🏘️', zh: '小镇' },
+  { id: 'kitchen', icon: '🍳', zh: '厨房' },
+  { id: 'armory', icon: '🗡️', zh: '配队' },
+  { id: 'battle', icon: '⚔️', zh: '出战' },
 ];
 
 export default function App() {
-  const [tab, setTab] = useState('battle');
+  const [screen, setScreen] = useState('town');
   const [todayKey, setTodayKey] = useState(gameDayKey());
   const xp = useGame((s) => s.xp);
   const coins = useGame((s) => s.coins);
   const days = useGame((s) => s.days);
+  const festivals = useGame((s) => s.festivals);
   const gistToken = useGame((s) => s.gistToken);
   const syncNow = useGame((s) => s.syncNow);
 
-  // 凌晨 4 点切日:每分钟核对一次
+  // 凌晨 4 点切日
   useEffect(() => {
     const t = setInterval(() => {
       const k = gameDayKey();
@@ -34,62 +47,87 @@ export default function App() {
     return () => clearInterval(t);
   }, []);
 
-  // 启动时拉一次云存档
-  useEffect(() => {
-    if (gistToken) syncNow();
-  }, []); // eslint-disable-line
-
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [tab]);
+  useEffect(() => { if (gistToken) syncNow(); }, []); // eslint-disable-line
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [screen]);
 
   const lv = levelFromXp(xp);
   const stage = heroStage(lv.level);
   const streak = currentStreak(days, todayKey);
+  const rec = days[todayKey];
+  const cleared = rec && rec.status && rec.status !== 'open';
+  const isFest = !!festivals[todayKey];
+
+  const title = TITLES[screen];
 
   return (
-    <div className="relative min-h-screen text-ink font-sans">
-      <div className="relative z-10 max-w-2xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-28">
+    <div className="relative min-h-screen font-px text-inkpx">
+      <div className="relative z-10 max-w-2xl lg:max-w-4xl mx-auto px-3 sm:px-5 pt-4 pb-28">
 
         {/* ===== 顶栏 ===== */}
-        <header className="rise flex items-center justify-between gap-3 mb-5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-11 h-11 rounded-2xl overflow-hidden border-2 border-pink/40 shrink-0">
-              <img src={asset(stage.img)} alt="勇者" className="w-full h-full object-cover" />
+        <header className="px-rise mb-4">
+          <PxWin className="px-3 py-2 flex items-center justify-between gap-2">
+            <button onClick={() => setScreen('town')} className="flex items-center gap-2 min-w-0">
+              <div className="w-10 h-10 border-[3px] border-wooddark rounded overflow-hidden bg-parch2 shrink-0">
+                <img src={asset(stage.img.replace('hero', 'px-hero'))} alt="勇者" className="px-img w-full h-full object-cover" />
+              </div>
+              <div className="leading-tight text-left min-w-0">
+                <div className="font-bold text-[14px] text-inkpx truncate">MoguQuest <span className="text-redpx text-[10px]">像素小镇</span></div>
+                <div className="text-[9px] text-inksoft">Lv.{lv.level} {stage.title}</div>
+              </div>
+            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="border-2 border-golddark/60 rounded bg-gold/20 px-2 py-1 text-[10px] font-bold text-golddark tnum">🪙{coins}</span>
+              <span className="border-2 border-redpx/50 rounded bg-redpx/10 px-2 py-1 text-[10px] font-bold text-redpx tnum">🔥{streak}</span>
+              <button onClick={() => setScreen('settings')} className="border-2 border-wood/50 rounded bg-parch2 px-2 py-1 text-[12px]">⚙️</button>
             </div>
-            <div className="leading-tight min-w-0">
-              <div className="font-display font-extrabold text-[17px] text-ink truncate">MoguQuest <span className="text-pinkdeep">もぐもぐ冒险</span></div>
-              <div className="text-[10px] text-inksoft">Lv.{lv.level} {stage.title} · {todayKey}</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="px-2.5 py-1.5 rounded-full bg-sun/15 border border-sun/30 text-[11px] font-bold text-sundeep tnum">🪙 {coins}</span>
-            <span className="px-2.5 py-1.5 rounded-full bg-pink/10 border border-pink/30 text-[11px] font-bold text-pinkdeep tnum">🔥 {streak}</span>
-          </div>
+          </PxWin>
         </header>
 
-        {/* ===== 内容 ===== */}
-        <main className="rise" style={{ animationDelay: '80ms' }}>
-          {tab === 'battle' && <Battle todayKey={todayKey} />}
-          {tab === 'island' && <Island todayKey={todayKey} />}
-          {tab === 'festival' && <Festival todayKey={todayKey} />}
-          {tab === 'report' && <Report todayKey={todayKey} />}
-          {tab === 'settings' && <Settings />}
+        {/* ===== 子屏标题 + 返回 ===== */}
+        {screen !== 'town' && title && (
+          <div className="px-rise flex items-center justify-between mb-3">
+            <div className="font-bold text-[14px] text-parch" style={{ textShadow: '2px 2px 0 rgba(0,0,0,0.5)' }}>
+              {title[0]} {title[1]}
+            </div>
+            <PxBtn color="plain" onClick={() => setScreen('town')} className="px-3 py-1.5 text-[11px]">⬅ 回小镇</PxBtn>
+          </div>
+        )}
+
+        {/* ===== 屏幕 ===== */}
+        <main className="px-rise" style={{ animationDelay: '60ms' }}>
+          {screen === 'town' && <Town todayKey={todayKey} onEnter={setScreen} />}
+          {screen === 'kitchen' && <Kitchen todayKey={todayKey} />}
+          {screen === 'armory' && <Armory todayKey={todayKey} onBattle={() => setScreen('battle')} />}
+          {screen === 'battle' && (
+            isFest && !cleared ? (
+              <PxWin className="p-5 text-center">
+                <div className="text-[13px] font-bold text-inkpx mb-1">🏮 今天是预约好的美食祭典!</div>
+                <div className="text-[11px] text-inksoft mb-3">四天王放假一天 — 去酒馆点战利品收尾,连胜照算</div>
+                <PxBtn color="red" onClick={() => setScreen('tavern')} className="px-5 py-2.5 text-[13px]">前往祭典酒馆</PxBtn>
+              </PxWin>
+            ) : (
+              <BattleV2 todayKey={todayKey} onDone={() => setScreen('town')} />
+            )
+          )}
+          {screen === 'tavern' && <Tavern todayKey={todayKey} onDone={() => setScreen('town')} />}
+          {screen === 'board' && <Board todayKey={todayKey} />}
+          {screen === 'shop' && <ShopV2 todayKey={todayKey} />}
+          {screen === 'settings' && <SettingsV2 />}
         </main>
       </div>
 
-      {/* ===== 底部导航 ===== */}
+      {/* ===== 底部快捷栏 ===== */}
       <nav className="fixed bottom-0 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)]">
-        <div className="max-w-2xl lg:max-w-4xl mx-auto px-4 pb-3">
-          <div className="rounded-full bg-card/95 backdrop-blur border border-line shadow-pufflg flex justify-around py-1.5">
-            {TABS.map((t) => (
+        <div className="max-w-2xl lg:max-w-4xl mx-auto px-3 pb-3">
+          <div className="px-win flex justify-around py-1">
+            {QUICK.map((t) => (
               <button
                 key={t.id}
-                onClick={() => setTab(t.id)}
-                className={`flex flex-col items-center gap-0.5 px-3 sm:px-5 py-1.5 rounded-3xl transition-all active:scale-90 ${
-                  tab === t.id ? 'bg-pink/15' : ''
-                }`}
+                onClick={() => setScreen(t.id)}
+                className={`flex flex-col items-center gap-0 px-3 sm:px-6 py-1 rounded ${screen === t.id ? 'bg-gold/30' : ''}`}
               >
-                <span className={`text-lg ${tab === t.id ? '' : 'grayscale opacity-60'}`}>{t.icon}</span>
-                <span className={`text-[10px] font-bold ${tab === t.id ? 'text-pinkdeep' : 'text-inkfaint'}`}>{t.zh}</span>
+                <span className={`text-base ${screen === t.id ? '' : 'grayscale opacity-60'}`}>{t.icon}</span>
+                <span className={`text-[9px] font-bold ${screen === t.id ? 'text-inkpx' : 'text-inkfaint'}`}>{t.zh}</span>
               </button>
             ))}
           </div>

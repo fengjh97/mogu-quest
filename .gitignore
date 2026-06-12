@@ -4,3 +4,7 @@ dist
 *.local
 scripts/gen.log
 scripts/_tmp_out
+scripts/raw/
+scripts/raw_pixel/
+scripts/_tmp_px
+scripts/gen_pixel.log

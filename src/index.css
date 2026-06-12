@@ -2,83 +2,123 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body, #root {
-  margin: 0;
-  min-height: 100%;
-}
+html, body, #root { margin: 0; min-height: 100%; }
 
 body {
-  background-color: #FFF7F0;
-  /* 梦幻天空:粉彩晕染 */
+  background-color: #1E3A30;
+  /* 像素夜空:细微方格纹理 */
   background-image:
-    radial-gradient(120% 80% at 50% -10%, rgba(255, 143, 177, 0.16) 0%, rgba(255, 143, 177, 0) 55%),
-    radial-gradient(90% 60% at 100% 0%, rgba(167, 139, 250, 0.12) 0%, rgba(167, 139, 250, 0) 50%),
-    radial-gradient(80% 70% at 0% 100%, rgba(127, 216, 190, 0.12) 0%, rgba(127, 216, 190, 0) 55%);
-  background-attachment: fixed;
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 24px 24px;
   -webkit-tap-highlight-color: transparent;
+  font-family: 'Fusion Pixel 12px Proportional SC', 'Noto Sans SC', monospace;
+  image-rendering: auto;
 }
 
 .tnum { font-variant-numeric: tabular-nums; }
 
-/* 入场:柔和上浮 + 淡入 */
-@keyframes rise {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.rise { opacity: 0; animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+/* 像素图:放大不糊 */
+.px-img { image-rendering: pixelated; }
 
-/* 怪物待机:软乎乎呼吸浮动 */
-@keyframes mon-idle {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50%      { transform: translateY(-6px) scale(1.02); }
+/* ===== 像素窗口(羊皮纸 + 木框双层描边) ===== */
+.px-win {
+  background: #F6E7C1;
+  border: 3px solid #54351A;
+  box-shadow: inset 0 0 0 3px #E8D4A8, inset 0 0 0 4px #C9A86C, 5px 5px 0 rgba(0,0,0,0.4);
+  border-radius: 4px;
 }
-.mon-idle { animation: mon-idle 3.2s ease-in-out infinite; }
+.px-win-dark {
+  background: #2B4A3D;
+  border: 3px solid #54351A;
+  box-shadow: inset 0 0 0 3px #1E3A30, 5px 5px 0 rgba(0,0,0,0.4);
+  border-radius: 4px;
+}
 
-/* 怪物受击:抖动 */
-@keyframes mon-hit {
+/* ===== 像素按钮 ===== */
+.px-btn {
+  border: 3px solid #54351A;
+  border-radius: 4px;
+  box-shadow: 0 4px 0 #54351A;
+  transition: transform 0.06s, box-shadow 0.06s;
+  user-select: none;
+}
+.px-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #54351A; }
+.px-btn:disabled { opacity: 0.45; }
+
+/* ===== 像素血条 ===== */
+.px-bar {
+  border: 2px solid #54351A;
+  border-radius: 2px;
+  background: #5C4530;
+  box-shadow: inset 2px 2px 0 rgba(0,0,0,0.3);
+}
+
+/* ===== 怪物待机:阶梯式浮动(像素感) ===== */
+@keyframes px-idle {
+  0%, 49% { transform: translateY(0); }
+  50%, 100% { transform: translateY(-4px); }
+}
+.px-idle { animation: px-idle 1.1s steps(1) infinite; }
+
+/* 受击抖动 */
+@keyframes px-hit {
   0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-7px) rotate(-3deg); }
-  40% { transform: translateX(6px) rotate(2deg); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(3px); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
 }
-.mon-hit { animation: mon-hit 0.5s ease-in-out; }
+.px-hit { animation: px-hit 0.4s steps(4); }
 
-/* 暴走:红光脉冲 */
-@keyframes rage-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
-  50%      { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+/* 攻击突进(勇者) */
+@keyframes px-lunge {
+  0%, 100% { transform: translateX(0); }
+  40% { transform: translateX(26px) translateY(-6px); }
 }
-.rage-pulse { animation: rage-pulse 1.4s ease-out infinite; }
+.px-lunge { animation: px-lunge 0.5s steps(5); }
 
 /* 伤害飘字 */
-@keyframes dmg-float {
-  0%   { opacity: 0; transform: translateY(6px) scale(0.7); }
-  20%  { opacity: 1; transform: translateY(-6px) scale(1.15); }
-  100% { opacity: 0; transform: translateY(-34px) scale(1); }
+@keyframes px-dmg {
+  0%   { opacity: 0; transform: translateY(4px); }
+  15%  { opacity: 1; transform: translateY(-8px); }
+  100% { opacity: 0; transform: translateY(-36px); }
 }
-.dmg-float { animation: dmg-float 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.px-dmg { animation: px-dmg 1.0s steps(10) forwards; }
 
-/* 收尾按钮呼吸光 */
-@keyframes glow-breathe {
-  0%, 100% { box-shadow: 0 8px 30px -6px rgba(233, 107, 147, 0.55); }
-  50%      { box-shadow: 0 8px 42px -2px rgba(233, 107, 147, 0.8); }
+/* 暴击闪光 */
+@keyframes px-flash {
+  0%, 100% { opacity: 0; }
+  30% { opacity: 0.85; }
 }
-.glow-breathe { animation: glow-breathe 2.2s ease-in-out infinite; }
+.px-flash { animation: px-flash 0.35s steps(3) forwards; }
 
-/* 星星闪烁 */
-@keyframes twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.85); }
-  50%      { opacity: 1; transform: scale(1.1); }
+/* 暴走脉冲 */
+@keyframes px-rage {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(208,70,56,0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(208,70,56,0); }
 }
-.twinkle { animation: twinkle 2.6s ease-in-out infinite; }
+.px-rage { animation: px-rage 1s steps(4) infinite; }
+
+/* 入场 */
+@keyframes px-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.px-rise { animation: px-rise 0.35s steps(6) forwards; }
+
+/* 勇者在小镇行走 */
+.hero-walk { transition: left 0.65s steps(8), top 0.65s steps(8); }
+
+/* 选中食材的格子高亮 */
+.px-slot-on { outline: 3px solid #E8B53A; outline-offset: -3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mon-idle, .rage-pulse, .glow-breathe, .twinkle { animation: none; }
+  .px-idle, .px-rage { animation: none; }
 }
 
-::selection { background: rgba(255, 143, 177, 0.3); }
+::selection { background: rgba(232, 181, 58, 0.4); }
 
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input[type=number] { -moz-appearance: textfield; }
+input[type=range] { accent-color: #E8B53A; }

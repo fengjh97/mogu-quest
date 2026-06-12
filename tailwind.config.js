@@ -4,26 +4,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        // 卡比风梦幻粉彩
-        sky:      '#EAF4FF',
-        skydeep:  '#CFE6FF',
-        cream:    '#FFF7F0',
-        card:     '#FFFDFB',
-        ink:      '#4A3B47',
-        inksoft:  '#7A6878',
-        inkfaint: '#A998A7',
-        line:     '#F3E3E6',
-        linesoft: '#F8EEF1',
-        // 主题色
-        pink:     '#FF8FB1',
-        pinkdeep: '#E96B93',
-        mint:     '#7FD8BE',
-        mintdeep: '#3FAE8C',
-        sun:      '#FFC75F',
-        sundeep:  '#E8A23C',
-        berry:    '#A78BFA',
-        berrydeep:'#8B5CF6',
-        // 四怪专色
+        // 16-bit 星露谷调色板
+        night:    '#1E3A30',   // 页面底色(深林绿)
+        night2:   '#162B24',
+        parch:    '#F6E7C1',   // 羊皮纸窗口
+        parch2:   '#EDD9A8',
+        wood:     '#8C5A2B',   // 木框
+        wooddark: '#54351A',
+        inkpx:    '#3A2417',   // 主文字(深棕)
+        inksoft:  '#7A5C40',
+        inkfaint: '#A98C66',
+        grass:    '#5FA052',
+        grassdark:'#3D7A36',
+        gold:     '#E8B53A',
+        golddark: '#B8862A',
+        redpx:    '#D04638',
+        bluepx:   '#4A90D9',
+        mintpx:   '#4FAE8C',
+        // 四怪专色(沿用)
         protein:  '#FF6F91',
         carb:     '#FFB84D',
         fat:      '#F4845F',
@@ -31,18 +29,7 @@ export default {
         salt:     '#6FC3DF',
       },
       fontFamily: {
-        display: ['"Baloo 2"', '"ZCOOL KuaiLe"', '"Noto Sans SC"', 'cursive'],
-        sans:    ['"Nunito"', '"Noto Sans SC"', 'sans-serif'],
-        mono:    ['"Spline Sans Mono"', 'monospace'],
-        cjk:     ['"Noto Sans SC"', 'sans-serif'],
-      },
-      boxShadow: {
-        puff:   '0 4px 20px -4px rgba(233, 107, 147, 0.22)',
-        pufflg: '0 16px 48px -12px rgba(233, 107, 147, 0.32)',
-        soft:   '0 2px 16px -6px rgba(74, 59, 71, 0.14)',
-      },
-      borderRadius: {
-        blob: '2rem',
+        px: ['"Fusion Pixel 12px Proportional SC"', '"Noto Sans SC"', 'monospace'],
       },
     },
   },

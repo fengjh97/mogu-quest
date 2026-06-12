@@ -63,10 +63,11 @@ export const useGame = create(
       },
 
       // ===== 收尾确认:讨伐结算 =====
-      // payload: { dayKey, totals, items, electrolyte, raged, backfill }
+      // payload: { dayKey, totals, items, electrolyte, raged, backfill,
+      //            mults: {xp, coins}(buff/羁绊/疲劳/暴击加成), loadoutProteins, battleLog }
       confirmDay: (payload) => {
         const s = get();
-        const { dayKey, totals, items, electrolyte, raged, backfill } = payload;
+        const { dayKey, totals, items, electrolyte, raged, backfill, mults, loadoutProteins, battleLog } = payload;
         const prevRec = s.days[dayKey];
         if (prevRec && prevRec.status !== 'open') return null; // 已结算过
 
@@ -87,9 +88,16 @@ export const useGame = create(
         const streak = streakUpTo(days, dayKey);
         const base = GRADE_REWARDS[grade];
         const bonus = streakBonus(streak);
-        const earned = { xp: base.xp + bonus.xp, coins: base.coins + bonus.coins };
+        const xpMult = mults?.xp ?? 1;
+        const coinMult = mults?.coins ?? 1;
+        const earned = {
+          xp: Math.round((base.xp + bonus.xp) * xpMult),
+          coins: Math.round((base.coins + bonus.coins) * coinMult),
+        };
         days[dayKey].earned = earned;
         days[dayKey].streak = streak;
+        if (loadoutProteins != null) days[dayKey].loadoutProteins = loadoutProteins;
+        if (battleLog) days[dayKey].battleLog = battleLog;
 
         const levelBefore = levelFromXp(s.xp).level;
         const xp = s.xp + earned.xp;
